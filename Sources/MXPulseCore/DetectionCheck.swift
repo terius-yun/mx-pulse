@@ -26,10 +26,12 @@ public enum DetectionCheck {
         }
     }
 
-    public static func postTestNotification() {
+    /// `message` is put inside an AppleScript string, so it must not contain a double quote.
+    public static func postTestNotification(message: String = "Checking that notifications are detected.") {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
-        process.arguments = ["-e", #"display notification "알림이 감지되는지 확인하는 중입니다." with title "MX Pulse""#]
+        let text = message.replacingOccurrences(of: "\\", with: "").replacingOccurrences(of: "\"", with: "")
+        process.arguments = ["-e", "display notification \"\(text)\" with title \"MX Pulse\""]
         process.standardOutput = FileHandle.nullDevice
         process.standardError = FileHandle.nullDevice
         try? process.run()

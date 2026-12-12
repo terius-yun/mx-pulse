@@ -56,12 +56,12 @@ struct PatternEditorView: View {
             }
             .listStyle(.sidebar)
             VStack(spacing: 6) {
-                Button(action: newPattern) { Text("+ 새 패턴").frame(maxWidth: .infinity) }
+                Button(action: newPattern) { Text(tr("+ 새 패턴", "+ New pattern")).frame(maxWidth: .infinity) }
                 HStack(spacing: 6) {
-                    Button(action: duplicate) { Text("복제").frame(maxWidth: .infinity) }
-                    Button(action: delete) { Text("삭제").frame(maxWidth: .infinity) }
+                    Button(action: duplicate) { Text(tr("복제", "Duplicate")).frame(maxWidth: .infinity) }
+                    Button(action: delete) { Text(tr("삭제", "Delete")).frame(maxWidth: .infinity) }
                         .disabled(selected.id == model.settings.defaultPatternId)
-                        .help(selected.id == model.settings.defaultPatternId ? "기본 패턴으로 쓰는 패턴은 지울 수 없습니다" : "")
+                        .help(selected.id == model.settings.defaultPatternId ? tr("기본 패턴으로 쓰는 패턴은 지울 수 없습니다", "The pattern in use as the default cannot be deleted") : "")
                 }
             }
             .padding([.horizontal, .bottom], 10)
@@ -74,9 +74,9 @@ struct PatternEditorView: View {
         GroupBox {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("파형").font(.headline)
-                    Text(mouseReady ? "누르면 바로 마우스가 울립니다. 하나씩 눌러 느껴 보세요."
-                                    : "마우스가 연결되지 않아 울려 볼 수 없습니다.")
+                    Text(tr("파형", "Waveforms")).font(.headline)
+                    Text(mouseReady ? tr("누르면 바로 마우스가 울립니다. 하나씩 눌러 느껴 보세요.", "Click one and the mouse plays it at once. Try each to feel what it is.")
+                                    : tr("마우스가 연결되지 않아 울려 볼 수 없습니다.", "The mouse is not connected, so nothing can be played."))
                         .foregroundStyle(mouseReady ? Color.secondary : Color.orange)
                 }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 6)], spacing: 6) {
@@ -98,13 +98,13 @@ struct PatternEditorView: View {
                 HStack(spacing: 10) {
                     if let id = state.pickedWaveform, let info = WaveformCatalog.info(id) {
                         WaveformIcon(id, width: 34).foregroundStyle(.tint)
-                        Text("방금 누른 파형: ").foregroundStyle(.secondary) + Text(info.displayName).bold()
-                            + Text(info.approxDurationMs.map { $0 <= 30 ? " · 30ms 이하" : " · 약 \($0)ms" } ?? " · 길이 모름").foregroundStyle(.secondary)
+                        Text(tr("방금 누른 파형: ", "Last played: ")).foregroundStyle(.secondary) + Text(info.displayName).bold()
+                            + Text(info.approxDurationMs.map { $0 <= 30 ? tr(" · 30ms 이하", " · 30 ms or less") : tr(" · 약 \($0)ms", " · about \($0) ms") } ?? tr(" · 길이 모름", " · length unknown")).foregroundStyle(.secondary)
                         Spacer()
-                        Button("다시 울리기") { feel(id) }.disabled(!mouseReady)
-                        Button("+ 패턴에 추가") { addStep(id) }.buttonStyle(.borderedProminent)
+                        Button(tr("다시 울리기", "Play again")) { feel(id) }.disabled(!mouseReady)
+                        Button(tr("+ 패턴에 추가", "+ Add to pattern")) { addStep(id) }.buttonStyle(.borderedProminent)
                     } else {
-                        Text("아직 누른 파형이 없습니다.").foregroundStyle(.secondary)
+                        Text(tr("아직 누른 파형이 없습니다.", "No waveform played yet.")).foregroundStyle(.secondary)
                         Spacer()
                     }
                 }
@@ -120,16 +120,16 @@ struct PatternEditorView: View {
         GroupBox {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .firstTextBaseline) {
-                    TextField("패턴 이름", text: Binding(get: { selected.name }, set: { name in editSelected { $0.name = name } }))
+                    TextField(tr("패턴 이름", "Pattern name"), text: Binding(get: { selected.name }, set: { name in editSelected { $0.name = name } }))
                         .font(.headline)
                         .textFieldStyle(.roundedBorder)
                         .frame(maxWidth: 260)
-                        .help("이름은 언제든 바꿀 수 있습니다")
+                        .help(tr("이름은 언제든 바꿀 수 있습니다", "The name can be changed at any time"))
                     Spacer()
                     Text(lengthText).foregroundStyle(.secondary)
                 }
                 if selected.steps.isEmpty {
-                    Text("아직 비어 있습니다. 위에서 파형을 눌러 느껴 보고 \"패턴에 추가\"를 누르세요.")
+                    Text(tr("아직 비어 있습니다. 위에서 파형을 눌러 느껴 보고 \"패턴에 추가\"를 누르세요.", "Nothing here yet. Click a waveform above to feel it, then click \"Add to pattern\"."))
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
@@ -143,10 +143,10 @@ struct PatternEditorView: View {
                 }
                 HStack {
                     Spacer()
-                    Button { playAll() } label: { Label("전체 울려 보기", systemImage: "play.fill") }
+                    Button { playAll() } label: { Label(tr("전체 울려 보기", "Play all"), systemImage: "play.fill") }
                         .buttonStyle(.borderedProminent)
                         .disabled(!mouseReady || selected.steps.isEmpty || state.isPreviewing)
-                    Button { stop() } label: { Label("멈추기", systemImage: "stop.fill") }
+                    Button { stop() } label: { Label(tr("멈추기", "Stop"), systemImage: "stop.fill") }
                         .disabled(!state.isPreviewing)
                 }
                 if !state.hint.isEmpty {
@@ -167,9 +167,9 @@ struct PatternEditorView: View {
             }
             .labelsHidden().frame(width: 200)
             Button { commitTyping(); feel(step.waveform, select: false) } label: { Image(systemName: "play.fill") }
-                .help("이 파형만 울려 보기").disabled(!mouseReady)
+                .help(tr("이 파형만 울려 보기", "Play just this waveform")).disabled(!mouseReady)
             if index < selected.steps.count - 1 {
-                Text("다음까지").foregroundStyle(.secondary)
+                Text(tr("다음까지", "then wait")).foregroundStyle(.secondary)
                 if state.editingWait == index {
                     TextField("", text: Binding(get: { state.waitDraft }, set: { state.waitDraft = $0 }))
                         .frame(width: 64).multilineTextAlignment(.trailing).labelsHidden()
@@ -180,22 +180,22 @@ struct PatternEditorView: View {
                         .onExitCommand { state.editingWait = nil }
                     Text("ms").foregroundStyle(.secondary)
                     Button { confirmWait(index) } label: { Image(systemName: "checkmark") }
-                        .help("확정 (Return). 비우거나 0을 넣으면 기본값으로 돌아갑니다. Esc로 취소.")
+                        .help(tr("확정 (Return). 비우거나 0을 넣으면 기본값으로 돌아갑니다. Esc로 취소.", "Confirm (Return). Empty or 0 goes back to the default. Esc cancels."))
                 } else {
                     Text("\(step.waitMs) ms").monospacedDigit()
                     Button { state.waitDraft = String(step.waitMs); state.editingWait = index } label: {
                         Image(systemName: "pencil").font(.caption)
                     }
-                    .help("다음 파형까지의 시간 고치기")
+                    .help(tr("다음 파형까지의 시간 고치기", "Change the time until the next waveform"))
                 }
             }
-            if ignored { Text("무시됨: 앞 파형이 아직 울리는 중").font(.callout).foregroundStyle(.orange).lineLimit(1) }
+            if ignored { Text(tr("무시됨: 앞 파형이 아직 울리는 중", "Ignored: the one before was still playing")).font(.callout).foregroundStyle(.orange).lineLimit(1) }
             Spacer(minLength: 0)
             Button { commitTyping(); editSelected { if index > 0, index < $0.steps.count { $0.steps.swapAt(index, index - 1) } } } label: { Image(systemName: "arrow.up") }
-                .disabled(index == 0).help("위로")
+                .disabled(index == 0).help(tr("위로", "Move up"))
             Button { commitTyping(); editSelected { if index + 1 < $0.steps.count { $0.steps.swapAt(index, index + 1) } } } label: { Image(systemName: "arrow.down") }
-                .disabled(index == selected.steps.count - 1).help("아래로")
-            Button { commitTyping(); editSelected { if index < $0.steps.count { $0.steps.remove(at: index) } } } label: { Image(systemName: "xmark") }.help("빼기")
+                .disabled(index == selected.steps.count - 1).help(tr("아래로", "Move down"))
+            Button { commitTyping(); editSelected { if index < $0.steps.count { $0.steps.remove(at: index) } } } label: { Image(systemName: "xmark") }.help(tr("빼기", "Remove"))
         }
         .buttonStyle(.borderless)
         .padding(.vertical, 2)
@@ -210,9 +210,9 @@ struct PatternEditorView: View {
 
     private var lengthText: String {
         let pattern = selected
-        guard !pattern.steps.isEmpty else { return "비어 있음" }
-        let more = pattern.lastWaveformLengthIsKnown ? "" : " 이상"
-        return "전체 길이 약 \(seconds(pattern.totalMs))초\(more) · 파형 \(pattern.steps.count)개"
+        guard !pattern.steps.isEmpty else { return tr("비어 있음", "Empty") }
+        let more = pattern.lastWaveformLengthIsKnown ? "" : tr(" 이상", " or more")
+        return tr("전체 길이 약 \(seconds(pattern.totalMs))초\(more) · 파형 \(pattern.steps.count)개", "About \(seconds(pattern.totalMs)) s\(more) in all · \(pattern.steps.count) waveforms")
     }
 
     private func seconds(_ ms: Int) -> String { String(format: "%.1f", Double(ms) / 1000) }
@@ -259,9 +259,9 @@ struct PatternEditorView: View {
             state.ignoredSteps = Set(report.ignoredSteps)
             if !report.ignoredSteps.isEmpty {
                 let numbers = report.ignoredSteps.map { String($0 + 1) }.joined(separator: ", ")
-                state.hint = "\(numbers)번째 파형이 울리지 않았습니다. 앞 파형이 아직 울리는 중이었습니다. 앞 파형의 \"다음까지\"를 늘려 주세요."
+                state.hint = tr("\(numbers)번째 파형이 울리지 않았습니다. 앞 파형이 아직 울리는 중이었습니다. 앞 파형의 \"다음까지\"를 늘려 주세요.", "Waveform \(numbers) did not play: the one before it was still playing. Give that one a longer \"then wait\".")
             } else if !report.unsupportedSteps.isEmpty {
-                state.hint = "이 마우스가 지원하지 않는 파형이 있어 건너뛰었습니다."
+                state.hint = tr("이 마우스가 지원하지 않는 파형이 있어 건너뛰었습니다.", "Some waveforms were skipped because this mouse does not have them.")
             }
         }
     }
@@ -274,14 +274,14 @@ struct PatternEditorView: View {
     }
 
     private func newPattern() {
-        let pattern = Pattern(id: UUID().uuidString, name: model.settings.newPatternName(), steps: [])
+        let pattern = Pattern(id: UUID().uuidString, name: model.settings.newPatternName(korean: model.usesKorean), steps: [])
         model.settings.patterns.append(pattern)
         select(pattern.id)
     }
 
     private func duplicate() {
         let source = selected
-        let copy = Pattern(id: UUID().uuidString, name: "\(source.name) 복사본", steps: source.steps)
+        let copy = Pattern(id: UUID().uuidString, name: tr("\(source.name) 복사본", "\(source.name) copy"), steps: source.steps)
         model.settings.patterns.append(copy)
         select(copy.id)
     }

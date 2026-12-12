@@ -9,6 +9,14 @@ public enum AppMode: String, Codable, Sendable {
     case off
 }
 
+/// The language the app's own words are shown in.
+public enum AppLanguage: String, Codable, Sendable, CaseIterable {
+    /// Korean when the system's first language is Korean, English otherwise.
+    case system
+    case en
+    case ko
+}
+
 /// What to do for one app's notifications. `appId` is the bundle identifier on macOS; a Windows
 /// version would put its own kind of app identifier here.
 public struct AppRule: Codable, Equatable, Identifiable, Sendable {
@@ -37,6 +45,7 @@ public struct PulseSettings: Codable, Equatable, Sendable {
     /// Every pattern there is. A new installation starts with `Presets.all`.
     public var patterns: [Pattern]
     public var apps: [AppRule]
+    public var language: AppLanguage
 
     public static let currentVersion = 2
 
@@ -44,11 +53,20 @@ public struct PulseSettings: Codable, Equatable, Sendable {
         version: currentVersion, enabled: true, vibrateWhenSuppressed: true, sameAppCooldownMs: 10000,
         defaultPatternId: "preset.2", patterns: Presets.all, apps: [])
 
+    /// What a new installation starts with, its presets named in the user's language.
+    public static func initial(korean: Bool) -> PulseSettings {
+        var settings = initial
+        if !korean {
+            for i in settings.patterns.indices { settings.patterns[i].name = "Preset \(i + 1)" }
+        }
+        return settings
+    }
+
     public init(version: Int, enabled: Bool, vibrateWhenSuppressed: Bool, sameAppCooldownMs: Int,
-                defaultPatternId: String, patterns: [Pattern], apps: [AppRule]) {
+                defaultPatternId: String, patterns: [Pattern], apps: [AppRule], language: AppLanguage = .system) {
         self.version = version; self.enabled = enabled; self.vibrateWhenSuppressed = vibrateWhenSuppressed
         self.sameAppCooldownMs = sameAppCooldownMs; self.defaultPatternId = defaultPatternId
-        self.patterns = patterns; self.apps = apps
+        self.patterns = patterns; self.apps = apps; self.language = language
     }
 
     /// A file written by hand or by an older version may leave keys out; those take their defaults.
@@ -62,6 +80,8 @@ public struct PulseSettings: Codable, Equatable, Sendable {
         defaultPatternId = try c.decodeIfPresent(String.self, forKey: .defaultPatternId) ?? d.defaultPatternId
         patterns = try c.decodeIfPresent([Pattern].self, forKey: .patterns) ?? (version == 1 ? [] : d.patterns)
         apps = try c.decodeIfPresent([AppRule].self, forKey: .apps) ?? []
+        // A language this version does not know is not worth losing the file over.
+        language = (try? c.decodeIfPresent(AppLanguage.self, forKey: .language)) ?? .system
     }
 
     public var allPatterns: [Pattern] { patterns }
@@ -82,11 +102,12 @@ public struct PulseSettings: Codable, Equatable, Sendable {
         version = 2
     }
 
-    /// "새 패턴 1", or the first number after it that no pattern is using.
-    public func newPatternName() -> String {
+    /// "새 패턴 1" or "New pattern 1", or the first number after it that no pattern is using.
+    public func newPatternName(korean: Bool = true) -> String {
+        let word = korean ? "새 패턴" : "New pattern"
         var number = 1
-        while patterns.contains(where: { $0.name == "새 패턴 \(number)" }) { number += 1 }
-        return "새 패턴 \(number)"
+        while patterns.contains(where: { $0.name == "\(word) \(number)" }) { number += 1 }
+        return "\(word) \(number)"
     }
 
     public func rule(for appId: String) -> AppRule? {

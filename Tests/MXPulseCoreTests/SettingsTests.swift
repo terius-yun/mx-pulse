@@ -80,3 +80,19 @@ import Foundation
     s.patterns.append(Pattern(id: "b", name: "새 패턴 3", steps: []))
     #expect(s.newPatternName() == "새 패턴 2")
 }
+@Test func theLanguageFollowsTheSystemUnlessChosen() throws {
+    #expect(PulseSettings.initial.language == .system)
+    var s = PulseSettings.initial
+    s.language = .en
+    let back = try JSONDecoder().decode(PulseSettings.self, from: JSONEncoder().encode(s))
+    #expect(back.language == .en)
+    let odd = try JSONDecoder().decode(PulseSettings.self, from: Data(#"{"version":2,"language":"xx"}"#.utf8))
+    #expect(odd.language == .system)
+}
+@Test func aNewInstallationNamesItsPatternsInTheUsersLanguage() {
+    #expect(PulseSettings.initial(korean: true) == PulseSettings.initial)
+    let english = PulseSettings.initial(korean: false)
+    #expect(english.patterns.map(\.name) == ["Preset 1", "Preset 2", "Preset 3"])
+    #expect(english.patterns.map(\.steps) == Presets.all.map(\.steps) && english.defaultPatternId == "preset.2")
+    #expect(english.newPatternName(korean: false) == "New pattern 1")
+}

@@ -55,22 +55,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 }
 
+/// The app speaks Korean and English. Every string is written in both, where it is used.
+@MainActor func tr(_ korean: String, _ english: String) -> String {
+    AppModel.shared.usesKorean ? korean : english
+}
+
 enum AppStatus: Equatable {
     case ok, off, noMouse
     case problem(String)
 
-    var text: String {
+    @MainActor var text: String {
         switch self {
-        case .ok: return "MX Master 4 연결됨"
-        case .off: return "진동 꺼 둠"
-        case .noMouse: return "마우스 없음"
+        case .ok: return tr("MX Master 4 연결됨", "MX Master 4 connected")
+        case .off: return tr("진동 꺼 둠", "Vibration is off")
+        case .noMouse: return tr("마우스 없음", "No mouse")
         case .problem(let what): return what
         }
     }
 
-    static let needsPermission = "입력 모니터링 권한 필요"
-    static let detectionBroken = "알림 감지 안 됨"
-    static let hapticsOff = "마우스 햅틱이 꺼져 있음"
+    @MainActor static var needsPermission: String { tr("입력 모니터링 권한 필요", "Input Monitoring permission needed") }
+    @MainActor static var detectionBroken: String { tr("알림 감지 안 됨", "Notifications are not being detected") }
+    @MainActor static var hapticsOff: String { tr("마우스 햅틱이 꺼져 있음", "The mouse's haptics are turned off") }
 }
 
 /// Settings as the coordinator reads them, from whatever thread a notification arrives on.
@@ -113,6 +118,7 @@ final class AppModel {
                 if !settings.enabled { stopVibration() }
                 statusChanged()
             }
+            if settings.language != oldValue.language { statusChanged() }
         }
     }
     private(set) var deviceState: DeviceState = .disconnected {
@@ -138,6 +144,17 @@ final class AppModel {
     @ObservationIgnored private var saveTask: Task<Void, Never>?
     @ObservationIgnored private var menuBarItem: MenuBarItem?
 
+    /// Whether the app's words are shown in Korean. English otherwise.
+    var usesKorean: Bool {
+        switch settings.language {
+        case .ko: return true
+        case .en: return false
+        case .system: return Self.systemIsKorean
+        }
+    }
+
+    private static let systemIsKorean = Locale.preferredLanguages.first?.hasPrefix("ko") ?? false
+
     var status: AppStatus {
         if !settings.enabled { return .off }
         if deviceState == .permissionDenied { return .problem(AppStatus.needsPermission) }
@@ -155,10 +172,12 @@ final class AppModel {
     }
 
     private init() {
+        // With no file yet this is a new installation: its presets are named in the system's language.
+        let isNew = !FileManager.default.fileExists(atPath: settingsURL.path)
         let loaded = SettingsFile.load(from: settingsURL)
-        settings = loaded.settings
+        settings = isNew ? .initial(korean: Self.systemIsKorean) : loaded.settings
         settingsSetAside = loaded.setAside
-        let box = SettingsBox(loaded.settings)
+        let box = SettingsBox(isNew ? .initial(korean: Self.systemIsKorean) : loaded.settings)
         self.box = box
         coordinator = PulseCoordinator(device: device, clock: SystemClock(), ownAppId: Self.ownAppId) { box.get() }
     }
@@ -206,7 +225,8 @@ final class AppModel {
         await coordinator.setSuppressed(appId: DetectionCheck.testAppId)
         let (events, continuation) = AsyncStream<NotificationEvent>.makeStream()
         feed.set(continuation)
-        let ok = await DetectionCheck.run(events: events, clock: SystemClock()) { DetectionCheck.postTestNotification() }
+        let message = tr("알림이 감지되는지 확인하는 중입니다.", "Checking that notifications are detected.")
+        let ok = await DetectionCheck.run(events: events, clock: SystemClock()) { DetectionCheck.postTestNotification(message: message) }
         try? await Task.sleep(nanoseconds: 500_000_000)
         feed.set(nil)
         continuation.finish()
@@ -224,7 +244,10 @@ final class AppModel {
     /// Back to what a new installation has: the three presets, no per-app rules.
     func resetSettings() {
         stopVibration()
-        settings = .initial
+        // The language stays: it was chosen in the window the reset button is in.
+        var fresh = PulseSettings.initial(korean: usesKorean)
+        fresh.language = settings.language
+        settings = fresh
     }
 
     func stopVibration() {

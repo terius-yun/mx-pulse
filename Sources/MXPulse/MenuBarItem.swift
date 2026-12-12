@@ -41,19 +41,19 @@ final class MenuBarItem: NSObject, NSMenuDelegate {
         let status = model.status
         // The permission line is the only status that leads somewhere.
         let needsPermission = status == .problem(AppStatus.needsPermission)
-        let statusLine = add(to: menu, needsPermission ? "\(status.text) — 눌러서 설정 열기" : status.text,
+        let statusLine = add(to: menu, needsPermission ? tr("\(status.text) — 눌러서 설정 열기", "\(status.text) — click to open Settings") : status.text,
                              needsPermission ? #selector(openPrivacySettings) : nil)
         statusLine.isEnabled = needsPermission
         if status == .problem(AppStatus.detectionBroken) {
-            add(to: menu, "스크립트 편집기의 알림이 꺼져 있어도 이렇게 나옵니다", nil).isEnabled = false
+            add(to: menu, tr("스크립트 편집기의 알림이 꺼져 있어도 이렇게 나옵니다", "This also shows when Script Editor's notifications are turned off"), nil).isEnabled = false
         }
         menu.addItem(.separator())
-        add(to: menu, "진동 켜기", #selector(toggleEnabled)).state = model.settings.enabled ? .on : .off
-        if model.isPlaying { add(to: menu, "진동 멈추기", #selector(stopVibration)) }
-        add(to: menu, model.isChecking ? "알림 감지 점검 중…" : "알림 감지 점검", #selector(runCheck)).isEnabled = !model.isChecking
-        add(to: menu, "설정…", #selector(showSettings), key: ",")
+        add(to: menu, tr("진동 켜기", "Vibration on"), #selector(toggleEnabled)).state = model.settings.enabled ? .on : .off
+        if model.isPlaying { add(to: menu, tr("진동 멈추기", "Stop vibration"), #selector(stopVibration)) }
+        add(to: menu, model.isChecking ? tr("알림 감지 점검 중…", "Checking notification detection…") : tr("알림 감지 점검", "Check notification detection"), #selector(runCheck)).isEnabled = !model.isChecking
+        add(to: menu, tr("설정…", "Settings…"), #selector(showSettings), key: ",")
         menu.addItem(.separator())
-        add(to: menu, "MX Pulse 종료", #selector(quit), key: "q")
+        add(to: menu, tr("MX Pulse 종료", "Quit MX Pulse"), #selector(quit), key: "q")
     }
 
     @discardableResult

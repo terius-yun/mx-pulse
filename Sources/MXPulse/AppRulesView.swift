@@ -9,8 +9,8 @@ struct AppRulesView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if model.settings.apps.isEmpty {
-                ContentUnavailableView("아직 앱이 없습니다", systemImage: "app.dashed",
-                                       description: Text("알림을 보낸 앱이 여기에 자동으로 나타납니다. 직접 추가할 수도 있습니다."))
+                ContentUnavailableView(tr("아직 앱이 없습니다", "No apps yet"), systemImage: "app.dashed",
+                                       description: Text(tr("알림을 보낸 앱이 여기에 자동으로 나타납니다. 직접 추가할 수도 있습니다.", "Apps appear here by themselves once they send a notification. You can also add one.")))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 List {
@@ -20,9 +20,9 @@ struct AppRulesView: View {
                 }
             }
             HStack {
-                Button("+ 앱 추가", action: addApp)
+                Button(tr("+ 앱 추가", "+ Add app"), action: addApp)
                 Spacer()
-                Text("목록에 없는 앱은 기본 패턴으로 울립니다.").font(.callout).foregroundStyle(.secondary)
+                Text(tr("목록에 없는 앱은 기본 패턴으로 울립니다.", "Apps not listed here use the default pattern.")).font(.callout).foregroundStyle(.secondary)
             }
         }
         .padding(16)
@@ -39,7 +39,7 @@ struct AppRulesView: View {
         panel.directoryURL = URL(fileURLWithPath: "/Applications")
         panel.allowedContentTypes = [.application]
         panel.allowsMultipleSelection = true
-        panel.prompt = "추가"
+        panel.prompt = tr("추가", "Add")
         guard panel.runModal() == .OK else { return }
         for url in panel.urls {
             if let id = Bundle(url: url)?.bundleIdentifier { model.settings.noteApp(id) }
@@ -63,8 +63,8 @@ private struct AppRuleRow: View {
             }
             Spacer()
             Picker("", selection: choice) {
-                Text("기본 패턴").tag("default")
-                Text("진동 끔").tag("off")
+                Text(tr("기본 패턴", "Default pattern")).tag("default")
+                Text(tr("진동 끔", "No vibration")).tag("off")
                 Divider()
                 ForEach(model.settings.patterns) { Text(patternTitle($0)).tag("pattern:\($0.id)") }
             }
@@ -72,7 +72,7 @@ private struct AppRuleRow: View {
             .frame(width: 220)
             Button { remove() } label: { Image(systemName: "xmark") }
                 .buttonStyle(.borderless)
-                .help("목록에서 빼기 (기본 패턴으로 울립니다)")
+                .help(tr("목록에서 빼기 (기본 패턴으로 울립니다)", "Remove from the list (it will use the default pattern)"))
         }
         .padding(.vertical, 2)
     }
