@@ -1,0 +1,6 @@
+.build/
+build/
+.superpowers/
+# Working notes made while developing: design, plans, findings.
+docs/
+.DS_Store
