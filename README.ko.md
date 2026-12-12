@@ -1,8 +1,12 @@
+<p align="center"><img src="assets/icon.png" width="128" alt="MX Pulse 아이콘"></p>
+
 # MX Pulse
 
 [English](README.md) · **한국어**
 
 macOS 알림이 오면 Logitech MX Master 4의 햅틱 모터를 울려 주는 메뉴 막대 앱입니다. 앱마다 다른 진동 패턴을 정할 수 있어서, 소리를 꺼 두고도 어느 앱의 알림인지 손으로 알 수 있습니다.
+
+![패턴 편집 화면: 위에는 마우스의 파형, 아래에는 만들고 있는 패턴](assets/editor.ko.png)
 
 Logitech과 관계없는 개인 프로젝트입니다. MX Master는 Logitech의 상표입니다.
 
@@ -12,6 +16,8 @@ Logitech과 관계없는 개인 프로젝트입니다. MX Master는 Logitech의 
 - 앱마다 패턴을 따로 정하거나 진동을 끌 수 있습니다. 알림을 보낸 앱은 목록에 자동으로 올라옵니다.
 - 마우스에 들어 있는 파형 16개를 하나씩 눌러 느껴 보고, 이어 붙여 패턴을 만듭니다. 개수 제한은 없습니다.
 - 같은 앱에서 알림이 몰려와도 정한 간격(기본 10초)에 한 번만 울립니다.
+
+![앱별 설정: 앱마다 고른 패턴, 기본 패턴, 또는 진동 끔](assets/apps.ko.png)
 
 ## 필요한 것
 
@@ -67,6 +73,7 @@ swift run MXPulseProbe wave 14                    # 파형 하나 울리기
 swift run MXPulseProbe pattern 0:280,0:0          # 파형:다음까지(ms) 를 쉼표로 이어 재생
 swift run MXPulseProbe watch                      # 감지되는 알림 보기
 swift run MXPulseProbe measure                    # 파형별 길이 재기
+scripts/make-screenshots.sh                       # assets/ 의 그림 다시 그리기
 ```
 
 | 폴더 | 내용 |

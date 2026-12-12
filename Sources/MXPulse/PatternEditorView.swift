@@ -54,7 +54,7 @@ struct PatternEditorView: View {
                     Text(patternTitle(pattern)).tag(pattern.id as String?)
                 }
             }
-            .listStyle(.sidebar)
+            .sidebarListStyle()
             VStack(spacing: 6) {
                 Button(action: newPattern) { Text(tr("+ 새 패턴", "+ New pattern")).frame(maxWidth: .infinity) }
                 HStack(spacing: 6) {

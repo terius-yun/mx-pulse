@@ -15,11 +15,13 @@ enum Main {
     private static var instanceLock: InstanceLock?
 
     static func main() {
-        guard let lock = InstanceLock(directory: SettingsFile.defaultDirectory) else {
-            fputs("MX Pulse is already running.\n", stderr)
-            return
+        if !Snapshot.isOn {
+            guard let lock = InstanceLock(directory: SettingsFile.defaultDirectory) else {
+                fputs("MX Pulse is already running.\n", stderr)
+                return
+            }
+            instanceLock = lock
         }
-        instanceLock = lock
         MXPulseApp.main()
     }
 }
@@ -39,6 +41,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var termination: DispatchSourceSignal?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if Snapshot.isOn {
+            Task { await Snapshot.run() }
+            return
+        }
         AppModel.shared.start()
         // `kill` must end the log watcher too, so SIGTERM goes through the same door as Quit.
         signal(SIGTERM, SIG_IGN)
@@ -175,9 +181,12 @@ final class AppModel {
         // With no file yet this is a new installation: its presets are named in the system's language.
         let isNew = !FileManager.default.fileExists(atPath: settingsURL.path)
         let loaded = SettingsFile.load(from: settingsURL)
-        settings = isNew ? .initial(korean: Self.systemIsKorean) : loaded.settings
+        let first = Snapshot.isOn ? Snapshot.demoSettings : isNew ? .initial(korean: Self.systemIsKorean) : loaded.settings
+        settings = first
         settingsSetAside = loaded.setAside
-        let box = SettingsBox(isNew ? .initial(korean: Self.systemIsKorean) : loaded.settings)
+        // For the README's pictures: every waveform available, without opening the mouse.
+        if Snapshot.isOn { deviceState = .ready(supported: Set(WaveformCatalog.all.map(\.id)), hapticsEnabled: true) }
+        let box = SettingsBox(first)
         self.box = box
         coordinator = PulseCoordinator(device: device, clock: SystemClock(), ownAppId: Self.ownAppId) { box.get() }
     }
@@ -256,6 +265,7 @@ final class AppModel {
 
     /// Ends the log watcher and writes the settings. The app is about to quit.
     func shutdown() {
+        guard !Snapshot.isOn else { return }
         source.stop()
         saveTask?.cancel()
         try? SettingsFile.save(settings, to: settingsURL)
@@ -267,6 +277,7 @@ final class AppModel {
     }
 
     private func scheduleSave() {
+        guard !Snapshot.isOn else { return }
         saveTask?.cancel()
         saveTask = Task { [settings, settingsURL] in
             try? await Task.sleep(nanoseconds: 300_000_000)

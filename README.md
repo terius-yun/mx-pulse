@@ -1,8 +1,12 @@
+<p align="center"><img src="assets/icon.png" width="128" alt="MX Pulse icon"></p>
+
 # MX Pulse
 
 **English** · [한국어](README.ko.md)
 
 A macOS menu bar app that vibrates a Logitech MX Master 4 when a notification arrives. Each app can have its own vibration pattern, so with the sound off you can still tell by feel which app wants you.
+
+![The pattern editor: the mouse's waveforms on top, the pattern being built below](assets/editor.png)
 
 This is a personal project and is not affiliated with Logitech. MX Master is a trademark of Logitech.
 
@@ -13,6 +17,8 @@ This is a personal project and is not affiliated with Logitech. MX Master is a t
 - You build patterns from the 16 waveforms built into the mouse: click one to feel it, then chain as many as you like.
 - One app vibrates at most once in a set time (10 seconds by default), however many notifications it sends.
 - The interface is in English and Korean. Switch in Settings > General.
+
+![Per-app settings: each app with its own pattern, the default pattern, or no vibration](assets/apps.png)
 
 ## Requirements
 
@@ -66,6 +72,7 @@ swift run MXPulseProbe wave 14                    # play one waveform
 swift run MXPulseProbe pattern 0:280,0:0          # play waveform:wait(ms) pairs in order
 swift run MXPulseProbe watch                      # print notifications as they are detected
 swift run MXPulseProbe measure                    # time each waveform
+scripts/make-screenshots.sh                       # redraw the pictures in assets/
 ```
 
 | Folder | Contents |
