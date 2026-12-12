@@ -22,7 +22,13 @@ This is a personal project and is not affiliated with Logitech. MX Master is a t
 
 ## Install
 
-There is no signed release yet, so you build it yourself. Xcode must be installed.
+**[Download MXPulse.dmg](https://github.com/terius-yun/mx-pulse/releases/latest/download/MXPulse.dmg)** (Apple silicon and Intel)
+
+1. Open the DMG and drag MX Pulse into Applications.
+2. Open MX Pulse. macOS will refuse the first time, because the app is not signed with an Apple developer certificate.
+3. Go to System Settings > Privacy & Security, scroll down to "MX Pulse was blocked", and click **Open Anyway**. This is needed only once.
+
+If you would rather not run an unsigned download, build it yourself. Xcode must be installed.
 
 ```sh
 git clone https://github.com/terius-yun/mx-pulse.git
